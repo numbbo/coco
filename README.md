@@ -59,63 +59,34 @@ For more general information:
 
 ## Running Experiments
 
-1. For running experiments **in Python**, follow the (new) instructions [here](https://numbbo.it/getting-started/experiment-python.html).  
-   **Otherwise, download** the COCO framework code from github,
+The maintained examples are in [coco-experiment](https://github.com/numbbo/coco-experiment).
+This legacy repository no longer includes `do.py` or the generated `coco.c` and `coco.h` files.
 
-    - either by clicking the [Download ZIP button](https://github.com/numbbo/coco/archive/master.zip) 
-      and unzip the `zip` file, 
-    - or by typing `git clone https://github.com/numbbo/coco.git`. This way 
-      allows to remain up-to-date easily (but needs `git` to be installed). After 
-      cloning, `git pull` keeps the code up-to-date with the latest release. 
+For **C/C++**, download and extract the `cocoex-c-<version>.zip` asset from the
+[coco-experiment releases](https://github.com/numbbo/coco-experiment/releases/latest).
+The archive already includes the generated C sources. With CMake 3.19 or newer and
+a C99 compiler, run the following commands from the extracted `cocoex-c` directory:
 
-    The record of official releases can 
-    be found [here](https://github.com/numbbo/coco/releases). The latest release corresponds 
-    to the [master branch](https://github.com/numbbo/coco/tree/master) as linked above. 
+```sh
+cmake -B build .
+cmake --build build
+```
 
-2. In a system shell, **`cd` into** the `coco` or `coco-<version>` folder (framework root), 
-    where the file `do.py` can be found. Type, i.e. **execute**, one of the following commands once
-    ```sh
-      python do.py run-c
-      python do.py run-java
-      python do.py run-matlab
-      python do.py run-octave
-      python do.py run-python
-    ```  
-    depending on which language shall be used to run the experiments. `run-*` will build the 
-    respective code and run the example experiment once. The build result and the example
-    experiment code can be found under `code-experiments/build/<language>` (`<language>=matlab` 
-    for Octave). `python do.py` lists all available commands. 
-  
-4. **Copy** the folder `code-experiments/build/YOUR-FAVORITE-LANGUAGE` and
-    its content to another location. In Python it is sufficient to copy the 
-    file [`example_experiment_for_beginners.py`](./code-experiments/build/python/example_experiment_for_beginners.py)
-    or [`example_experiment2.py`](./code-experiments/build/python/example_experiment2.py).
-    Run the example experiment (it already is compiled). As the details vary, see
-    the respective read-me's and/or example experiment files:
+Run the resulting `example_experiment` executable. See the
+[C build instructions](https://github.com/numbbo/coco-experiment/tree/main/build/c)
+for alternate build tools and the executable location on Windows. To build from a
+Git checkout instead, follow the [development setup](https://github.com/numbbo/coco-experiment/blob/main/DEVELOPMENT.md),
+run `python scripts/fabricate` from the `coco-experiment` root, and run the build
+commands above from `build/c`.
 
-    - `C` [read me](./code-experiments/build/c/README.md) 
-      and [example experiment](./code-experiments/build/c/example_experiment.c)
-    - `Java` [read me](./code-experiments/build/java/README.md)
-      and [example experiment](./code-experiments/build/java/ExampleExperiment.java)
-    - `Matlab/Octave` [read me](./code-experiments/build/matlab/README.md)
-      and [example experiment](./code-experiments/build/matlab/exampleexperiment.m) 
-    - `Python` [read me](./code-experiments/build/python/README.md)
-      and [example experiment2](./code-experiments/build/python/example_experiment2.py)
+For **Python**, install `coco-experiment` and follow the
+[Python examples](https://github.com/numbbo/coco-experiment/tree/main/build/python/example).
+For **Java, MATLAB, Octave, and Rust**, see the
+[language-specific build instructions](https://github.com/numbbo/coco-experiment/tree/main/build).
 
-    If the example experiment runs, **connect** your favorite algorithm
-    to Coco: replace the call to the random search optimizer in the
-    example experiment file by a call to your algorithm (see above).
-    **Update** the output `result_folder`, the `algorithm_name` and `algorithm_info` 
-    of the observer options in the example experiment file.
-
-    Another entry point for your own experiments can be the `code-experiments/examples`
-    folder.
-
-5. Now you can **run** your favorite algorithm on the `bbob` and `bbob-largescale` suites
-  (for single-objective algorithms), on the `bbob-biobj` suite (for multi-objective 
-  algorithms), or on the mixed-integer suites (`bbob-mixint` and `bbob-biobj-mixint` 
-  respectively). Output is automatically generated in the 
-  specified data `result_folder`. By now, more suites might be available, see below. 
+Once the example runs, replace its optimizer with your algorithm and update the
+observer options (`result_folder`, `algorithm_name`, and `algorithm_info`). The
+observer writes the benchmark data to the configured results directory.
 
 
 ## Post-processing Data
@@ -214,11 +185,11 @@ We have occasionally observed some font issues in the pdfs, produced by the post
 of COCO (see also issue [#1335](https://github.com/numbbo/coco/issues/1335)). Changing to 
 another `matplotlib` version solved the issue at least temporarily.
 
-#### BibTeX under Mac
+#### BibTeX under Mac (legacy releases)
 
-Under the Mac operating system, `bibtex` seems to be messed up a bit with respect to
-absolute and relative paths which causes problems with the test of the postprocessing
-via `python do.py test-postprocessing`. Note that there is typically nothing to fix if 
+In older releases that include `do.py`, `bibtex` on macOS can have problems with
+absolute and relative paths when running `python do.py test-postprocessing`.
+Note that there is typically nothing to fix if
 you compile the LaTeX templates "by hand" or via your LaTeX IDE. But to make the  
 `python do.py test-postprocessing` work, you will have to add a line with
 `openout_any = a` to your `texmf.cnf` file in the local TeX path. Type 
@@ -243,10 +214,9 @@ module `cocopp` (since release 2.1.1).
   defines a benchmark function instance (in a given dimension), and is called
   via `coco_evaluate_function`.
 
-- Building, running, and testing of the code is done by merging/amalgamation of
-  all C-code into a single C file, `coco.c`, and `coco.h`. (by calling `do.py`,
-  see above). Like this it becomes very simple to include/use the code in
-  different projects.
+- The `coco-experiment` build bundles the core C sources into `coco.c` and
+  `coco.h` so they can be included in other projects. See
+  [Running Experiments](#running-experiments) to obtain or generate these files.
 
 - [Cython](http://docs.cython.org/src/quickstart/install.html) is used to
   compile the C to Python interface in `build/python/interface.pyx`. The Python
@@ -312,8 +282,8 @@ Comprehensive List of Documentations <a name="Documentations"></a>
 * APIs
   - ``C`` experiments code: http://numbbo.github.io/coco-doc/C
   - Python experiments code (module `cocoex`): https://numbbo.github.io/coco-doc/apidocs/cocoex
-  - Python [short experiment code example for beginners](code-experiments/build/python/example_experiment_for_beginners.py)
-  - Python [`example_experiment2.py`](https://github.com/numbbo/coco/blob/master/code-experiments/build/python/example_experiment2.py): https://numbbo.github.io/coco-doc/apidocs/example
+  - Python [simple example experiment](https://github.com/numbbo/coco-experiment/blob/main/build/python/example/example_experiment_simple.py)
+  - Python [complete example experiment](https://github.com/numbbo/coco-experiment/blob/main/build/python/example/example_experiment_complete.py)
   - Postprocessing code (module `cocopp`): https://numbbo.github.io/coco-doc/apidocs/cocopp
 
 * Somewhat outdated documents:
