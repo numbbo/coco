@@ -129,11 +129,28 @@ def _make_backup(fullname):
         backup_last_filename = dst
 
 def _url_to_folder_name(url):
-    """return a path within the default archive location"""
+    """return a path within the default archive location
+
+    The scheme (``http://`` or ``https://``) is removed from the front of
+    `url`, but not the characters the host name may start with:
+
+    >>> from cocopp.archiving import _url_to_folder_name
+    >>> sep = os.path.sep
+    >>> _url_to_folder_name('https://host.example/a').endswith(sep.join(['host.example', 'a']))
+    True
+    >>> _url_to_folder_name('http://pc.example/a').endswith(sep.join(['pc.example', 'a']))
+    True
+    >>> _url_to_folder_name('https://numbbo.example/a').endswith(sep.join(['numbbo.example', 'a']))
+    True
+
+    """
     # if not _is_url(url):
     #     warnings.warn('"%s" seems not to be an URL' % url)
-    name = url.strip().strip('/').lstrip('http://').lstrip('https://'
-               ).lstrip('HTTP://').lstrip('HTTPS://')
+    name = url.strip().strip('/')
+    for scheme in ('http://', 'https://'):
+        if name.lower().startswith(scheme):
+            name = name[len(scheme):]
+            break
     return _abs_path(default_archive_location, *name.split('/'))
 
 def _is_url(s):
